@@ -3,6 +3,8 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
+import cookieParser from "cookie-parser";
+import authRoutes from "./modules/auth/auth.routes.js"
 
 const app = express();
 
@@ -20,6 +22,10 @@ app.use(
 // Request body parsers
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+app.use(express.urlencoded({ extended: true }));
+
+app.use("/api/v1/auth", authRoutes);
 
 // Request logging
 if (process.env.NODE_ENV === "development") {
