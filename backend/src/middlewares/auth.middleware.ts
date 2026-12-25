@@ -5,12 +5,13 @@ import type {
 } from "express";
 
 import { verifyToken } from "../utils/jwt.js";
+import User from "../modules/user/user.model.js";
 
-export const isAuthenticated = (
+export const isAuthenticated = async (
   req: Request,
   res: Response,
   next: NextFunction
-): void => {
+): Promise<void> => {
   try {
     const token = req.cookies?.token;
 
@@ -23,7 +24,18 @@ export const isAuthenticated = (
     }
 
     const userId = verifyToken(token);
+    const user = await User.exists({
+  _id: userId,
+  isActive: true,
+});
 
+if (!user) {
+  res.status(401).json({
+    success: false,
+    message: "Account unavailable",
+  });
+  return;
+}
     res.locals.userId = userId;
 
     next();
