@@ -135,3 +135,69 @@ export type CreateResourceInput = z.infer<
 export type UpdateResourceInput = z.infer<
   typeof updateResourceSchema
 >;
+
+// Search Validation
+
+export const resourceQuerySchema = z.object({
+  search: z.string().trim().max(100).optional(),
+
+  category: z.enum(resourceCategories).optional(),
+
+  condition: z.enum(resourceConditions).optional(),
+
+  city: z.string().trim().max(100).optional(),
+
+  minPrice: z.coerce.number().min(0).optional(),
+
+  maxPrice: z.coerce.number().min(0).optional(),
+
+  minRating: z.coerce.number().min(0).max(5).optional(),
+
+  operatorAvailable: z.enum(["true", "false"])
+    .transform((value) => value === "true")
+    .optional(),
+
+  deliveryAvailable: z.enum(["true", "false"])
+    .transform((value) => value === "true")
+    .optional(),
+
+  rentalMode: z.enum(rentalModes).optional(),
+
+  sort: z.enum([
+    "latest",
+    "oldest",
+    "price_asc",
+    "price_desc",
+    "rating",
+    "popular",
+    "most_rented",
+  ]).default("latest"),
+
+  page: z.coerce.number().int().min(1).default(1),
+
+  limit: z.coerce.number()
+    .int()
+    .min(1)
+    .max(50)
+    .default(12),
+
+}).strict().refine(
+  (data) => {
+    if (
+      data.minPrice !== undefined &&
+      data.maxPrice !== undefined
+    ) {
+      return data.minPrice <= data.maxPrice;
+    }
+
+    return true;
+  },
+  {
+    message: "Minimum price cannot exceed maximum price",
+    path: ["minPrice"],
+  }
+);
+
+export type ResourceQueryInput = z.infer<
+  typeof resourceQuerySchema
+>;
