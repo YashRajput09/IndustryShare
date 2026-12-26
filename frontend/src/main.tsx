@@ -1,0 +1,108 @@
+import { useState, useEffect } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link,
+  NavLink,
+  Navigate,
+  useLocation,
+} from "react-router-dom";
+import { ArrowUpRight, LogOut } from "lucide-react";
+import "@fontsource-variable/manrope/index.css";
+import "./style.css";
+import { api, type User } from "./api";
+import { Catalog, Details } from "./pages/Catalog";
+import { Auth, Workspace } from "./pages/Account";
+function App() {
+  const [user, set] = useState<User | null | undefined>();
+  const [error, warn] = useState("");
+  const location = useLocation();
+  useEffect(() => {
+    api<{ user: User }>("/auth/me")
+      .then((d) => set(d.user))
+      .catch(() => set(null));
+  }, []);
+  useEffect(() => window.scrollTo(0, 0), [location.pathname]);
+  async function logout() {
+    try {
+      await api("/auth/logout", {});
+      set(null);
+      warn("");
+    } catch (e) {
+      warn((e as Error).message);
+    }
+  }
+  return (
+    <>
+      <header>
+        <div className="wrap bar">
+          <Link className="logo" to="/">
+            <i />
+            IndustryShare
+          </Link>
+          <nav>
+            <NavLink to="/" end>
+              Marketplace
+            </NavLink>
+            <NavLink to="/workspace">Workspace</NavLink>
+          </nav>
+          <div className="tools">
+            {user ? (
+              <>
+                <Link to="/workspace">{user.fullName.split(" ")[0]}</Link>
+                <button className="plain" onClick={logout} aria-label="Log out">
+                  <LogOut size={19} />
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login">Log in</Link>
+                <Link className="btn dark" to="/register">
+                  Get started <ArrowUpRight size={18} />
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      </header>
+      {error && <p role="alert">{error}</p>}
+      <Routes>
+        <Route path="/" element={<Catalog />} />
+        <Route path="/equipment/:id" element={<Details />} />
+        {["login", "register"].map((page) => (
+          <Route
+            key={page}
+            path={"/" + page}
+            element={
+              user ? (
+                <Navigate to="/workspace" replace />
+              ) : (
+                <Auth key={page} register={page === "register"} done={set} />
+              )
+            }
+          />
+        ))}
+        <Route
+          path="/workspace"
+          element={
+            user === undefined ? (
+              <p>Loading account…</p>
+            ) : user ? (
+              <Workspace user={user} />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
+  );
+}
+createRoot(document.getElementById("root")!).render(
+  <BrowserRouter>
+    <App />
+  </BrowserRouter>,
+);
