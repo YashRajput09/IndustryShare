@@ -1,7 +1,7 @@
 import { ReviewEditor, type Review } from "./Reviews";
 import { Payment, type Receipt } from "./Payment";
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   ChevronLeft,
   ChevronRight,
@@ -68,13 +68,16 @@ export function Rental({ machine: m }: { machine: Machine }) {
   const { data, error } = useApi<{ organizations: Membership[] }>(
     "/organizations/my",
   );
-  const [org, setOrg] = useState("");
-  const [start, setStart] = useState(""),
-    [end, setEnd] = useState("");
+  const match = useLocation().state?.rental as
+    | { org: string; startDate?: string; endDate?: string }
+    | undefined;
+  const [org, setOrg] = useState(match?.org ?? "");
+  const [start, setStart] = useState(match?.startDate ?? ""),
+    [end, setEnd] = useState(match?.endDate ?? "");
   const [operator, setOperator] = useState(false),
     [delivery, setDelivery] = useState(false);
   const [month, setMonth] = useState(() =>
-    new Date(Date.now() + 19800000).toISOString().slice(0, 7),
+    start.slice(0, 7) || new Date(Date.now() + 19800000).toISOString().slice(0, 7),
   );
   const calendar = useApi<Calendar>(
     "/bookings/resources/" + m._id + "/calendar?month=" + month,
@@ -94,7 +97,8 @@ export function Rental({ machine: m }: { machine: Machine }) {
         x.organization._id !== m.organization._id &&
         x.role !== "resource_manager",
     ) ?? [];
-  const selected = org || choices[0]?.organization._id;
+  const selected = choices.find((c) => c.organization._id === org)?.organization._id
+    ?? choices[0]?.organization._id;
   const days = (Date.parse(end) - Date.parse(start)) / 86400000;
   const valid =
     start &&

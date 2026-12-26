@@ -1,3 +1,4 @@
+import { Recommendations } from "./Recommendations";
 import { Notifications } from "./Notifications";
 import { Bookings } from "./Bookings";
 import { useSearchParams } from "react-router-dom";
@@ -238,6 +239,8 @@ export function Workspace({ user }: { user: User }) {
   const selected =
     data?.organizations.find((m) => m.organization._id === choice) ??
     data?.organizations[0];
+  const canRent = selected?.role === "owner" || selected?.role === "procurement_manager";
+  const active = view === "matches" && !canRent ? "overview" : view;
   return (
     <main className="wrap results">
       <small>Workspace · {user.fullName}</small>
@@ -265,7 +268,7 @@ export function Workspace({ user }: { user: User }) {
         <>
           <div className="views">
             <button
-              className={view === "overview" ? "selected" : ""}
+              className={active === "overview" ? "selected" : ""}
               onClick={() => show("overview")}
             >
               Overview
@@ -282,9 +285,19 @@ export function Workspace({ user }: { user: User }) {
             >
               Bookings
             </button>
+            {canRent && (
+              <button
+                className={active === "matches" ? "selected" : ""}
+                onClick={() => show("matches")}
+              >
+                Recommendations
+              </button>
+            )}
             <Notifications key={selected.organization._id} organization={selected.organization} />
           </div>
-          {view === "bookings" ? (
+          {active === "matches" ? (
+            <Recommendations key={selected.organization._id} org={selected.organization._id} />
+          ) : view === "bookings" ? (
             <Bookings key={selected.organization._id} membership={selected} />
           ) : view === "inventory" ? (
             <Inventory key={selected.organization._id} membership={selected} />
