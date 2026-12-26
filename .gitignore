@@ -36,3 +36,6 @@ Thumbs.db
 # Local database data
 mysql-data/
 redis-data/
+.vite/
+node_modules/
+dist/
