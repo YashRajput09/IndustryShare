@@ -1,4 +1,6 @@
 // Run with node --import tsx booking.test.cjs after installing mongodb-memory-server-core.
+process.env.NODE_ENV = 'test'
+process.env.ENABLE_DEMO_PAYMENTS = 'true'
 process.env.JWT_SECRET = require('node:crypto').randomUUID()
 const assert = require('node:assert/strict')
 const express = require('express'), m = require('mongoose')
@@ -69,6 +71,11 @@ async function test(){
   await call(x,'/outgoing/'+a,undefined,404)
   await call(x,'/'+a+'/approve',undefined,404)
   assert.equal((await call(p,'/incoming?limit=1')).pagination.total,2)
+  const pay=key=>'/'+key+'/demo-payment'
+  await call(r,pay(a),{},409)
+  await call(r,pay(a),{},401,false)
+  await call(p,pay(a),{},403)
+  await call(x,pay(a),{},404)
   const results=await Promise.all([a,b].map(key=>call(p,'/'+key+'/approve',undefined,0)))
   const codes=results.map(v=>v.http)
   assert.deepEqual([...codes].sort(),[200,409])
@@ -83,9 +90,32 @@ async function test(){
   await call(p,'/'+win+'/complete',undefined,409)
   const adjacent=await create({...input,startDate:date(win===a?10:12),endDate:date(15)})
   await call(p,'/'+adjacent+'/approve')
-  await call(r,'/'+adjacent+'/cancel')
+  const [charge,cancel]=await Promise.all([
+    call(r,pay(adjacent),{},0),call(r,'/'+adjacent+'/cancel',undefined,0)])
+  assert.ok([201,409].includes(charge.http))
+  assert.ok([200,409].includes(cancel.http))
+  if(cancel.http===409)await call(r,'/'+adjacent+'/cancel')
+  const final=(await call(r,'/outgoing/'+adjacent)).booking
+  assert.equal(final.status,'cancelled')
+  assert.equal(final.demoPayment?.status,charge.http===201?'refunded':undefined)
+  process.env.ENABLE_DEMO_PAYMENTS='false'
+  await call(org,pay(win),{},403)
+  process.env.ENABLE_DEMO_PAYMENTS='true'
+  process.env.NODE_ENV='production'
+  await call(org,pay(win),{},403)
+  process.env.NODE_ENV='test'
+  await call(org,pay(win),{amount:1},400)
+  const attempts=await Promise.all([call(org,pay(win),{},0),call(org,pay(win),{},0)])
+  assert.deepEqual(attempts.map(v=>v.http).sort(),[200,201])
+  assert.equal(attempts[0].payment.reference,attempts[1].payment.reference)
+  assert.equal(attempts[0].payment.amount,win===a?39000:28000)
+  assert.equal((await call(p,'/incoming/'+win)).booking.demoPayment.status,'paid')
   await call(org,'/'+win+'/cancel')
   assert.equal(await calendar(date(9)),'available')
+  const receipt=(await call(org,'/outgoing/'+win)).booking.demoPayment
+  assert.equal(receipt.status,'refunded')
+  assert.equal(receipt.refundedAmount,receipt.amount)
+  await call(org,pay(win),{},409)
   assert.equal((await call(p,'/incoming/'+win)).booking.phase,'cancelled')
   await call(p,'/'+lose+'/approve')
   await call(p,'/'+lose+'/approve',undefined,409)
@@ -103,7 +133,18 @@ async function test(){
    {...fixture,_id:ended,startDate:offset(-2),endDate:now,reservedDays:[offset(-2),offset(-1)]},
    {...fixture,_id:active,startDate:now,endDate:offset(1),reservedDays:[now]}
   ])
-  assert.equal((await call(p,'/incoming/'+active)).booking.phase,'in_progress')
+  // Move only the isolated test fixture past the return date.
+  await Booking.collection.updateOne({_id:active},{$set:{cost:q.cost}})
+  await call(r,pay(active),{},201)
+  await Booking.collection.updateOne({_id:active},{$set:{startDate:offset(-8),endDate:offset(-3),
+   reservedDays:[-8,-7,-6,-5,-4].map(offset)}})
+  const settled=(await call(p,'/'+active+'/complete')).booking.demoPayment
+  assert.equal(settled.status,'deposit_returned')
+  assert.equal(settled.refundedAmount,10000)
+  await call(r,pay(active),{},409)
+  const current=id()
+  await Booking.collection.insertOne({...fixture,_id:current,startDate:now,endDate:offset(1),reservedDays:[now]})
+  assert.equal((await call(p,'/incoming/'+current)).booking.phase,'in_progress')
   assert.equal((await call(p,'/incoming/'+ended)).booking.phase,'awaiting_completion')
   assert.equal((await call(p,'/'+ended+'/complete')).booking.phase,'completed')
   await call(p,'/'+ended+'/complete',undefined,409)

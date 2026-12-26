@@ -2,7 +2,16 @@ import { Schema, model } from "mongoose";
 
 const amount = { type: Number, required: true, min: 0 };
 const id = (ref: string) => ({ type: Schema.Types.ObjectId, ref, required: true as const });
+const demoPayment = new Schema({
+  reference: { type: String, required: true },
+  currency: { type: String, enum: ["INR"], required: true },
+  status: { type: String, enum: ["paid", "refunded", "deposit_returned"], required: true },
+  amount, paidAt: { type: Date, required: true }, paidBy: id("User"),
+  refundedAmount: amount, refundedAt: Date
+}, { _id: false });
+
 const schema = new Schema({
+  demoPayment: { type: demoPayment, default: undefined },
   resource: id("Resource"),
   provider: id("Organization"),
   renter: id("Organization"),

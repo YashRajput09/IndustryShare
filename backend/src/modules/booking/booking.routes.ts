@@ -7,6 +7,8 @@ import { BookingError, changeStatus, objectId, quote, requestBooking, requestSch
 
 import { calendar, withPhase } from "./booking.calendar.js";
 
+import { simulatePayment } from "./booking.payment.js";
+
 const router = Router();
 const base = "/organization/:organizationId";
 const renter = authorizeOrganization("owner", "procurement_manager");
@@ -16,6 +18,13 @@ router.use(isAuthenticated);
 router.get("/resources/:resourceId/calendar", async (req, res) => {
   const result = await calendar(objectId.parse(req.params.resourceId), req.query);
   res.set("Cache-Control", "private, no-store").json({ success: true, ...result });
+});
+
+router.post(base + "/:bookingId/demo-payment", renter, async (req, res) => {
+  z.strictObject({}).parse(req.body === undefined ? {} : req.body);
+  const result = await simulatePayment(objectId.parse(req.params.bookingId),
+    objectId.parse(res.locals.organizationId), res.locals.userId);
+  res.status(result.created ? 201 : 200).json({ success: true, demo: true, ...result });
 });
 
 router.post(base + "/quote", renter, async (req, res) => {
