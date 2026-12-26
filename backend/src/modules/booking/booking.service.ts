@@ -110,9 +110,18 @@ export async function changeStatus(action: "approve" | "reject" | "cancel" | "co
       await indexes;
     }
   }
+  // Compare the receipt as well as status so a racing payment cannot escape a refund.
+  const payment = b.demoPayment;
+  const guard = payment ? { "demoPayment.reference": payment.reference } : { demoPayment: { $exists: false } };
+  const refund = action === "cancel" ? payment?.amount :
+    action === "complete" ? b.cost?.deposit : 0;
+  const settlement = payment?.status === "paid" && refund && refund > 0 ? {
+    "demoPayment.status": action === "cancel" ? "refunded" : "deposit_returned",
+    "demoPayment.refundedAmount": refund, "demoPayment.refundedAt": new Date()
+  } : {};
   try {
-    const updated = await Booking.findOneAndUpdate({ ...scope, status: b.status },
-      { $set: { status, updatedBy: user, reservedDays } }, { returnDocument: "after", runValidators: true });
+    const updated = await Booking.findOneAndUpdate({ ...scope, status: b.status, ...guard },
+      { $set: { status, updatedBy: user, reservedDays, ...settlement } }, { returnDocument: "after", runValidators: true });
     if (!updated) throw invalid;
     return updated;
   } catch (error) {
