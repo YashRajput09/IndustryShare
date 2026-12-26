@@ -5,11 +5,18 @@ import { authorizeOrganization } from "../../middlewares/organization.middleware
 import Booking from "./booking.model.js";
 import { BookingError, changeStatus, objectId, quote, requestBooking, requestSchema } from "./booking.service.js";
 
+import { calendar, withPhase } from "./booking.calendar.js";
+
 const router = Router();
 const base = "/organization/:organizationId";
 const renter = authorizeOrganization("owner", "procurement_manager");
 const provider = authorizeOrganization("owner", "resource_manager");
 router.use(isAuthenticated);
+
+router.get("/resources/:resourceId/calendar", async (req, res) => {
+  const result = await calendar(objectId.parse(req.params.resourceId), req.query);
+  res.set("Cache-Control", "private, no-store").json({ success: true, ...result });
+});
 
 router.post(base + "/quote", renter, async (req, res) => {
   const result = await quote(requestSchema.parse(req.body), objectId.parse(res.locals.organizationId));
@@ -19,7 +26,7 @@ router.post(base + "/quote", renter, async (req, res) => {
 router.post(base, renter, async (req, res) => {
   const booking = await requestBooking(requestSchema.parse(req.body),
     objectId.parse(res.locals.organizationId), res.locals.userId);
-  res.status(201).json({ success: true, booking });
+  res.status(201).json({ success: true, booking: withPhase(booking.toObject()) });
 });
 
 const pagination = z.strictObject({
@@ -40,13 +47,13 @@ for (const direction of ["incoming", "outgoing"] as const) {
         .limit(limit).populate("resource", "name").lean(),
       Booking.countDocuments(filter)
     ]);
-    res.json({ success: true, bookings, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } });
+    res.json({ success: true, bookings: bookings.map(b => withPhase(b)), pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } });
   });
   router.get(path + "/:bookingId", role, async (req, res) => {
     const booking = await Booking.findOne({ ...scope(res.locals.organizationId),
       _id: objectId.parse(req.params.bookingId) }).lean();
     if (!booking) throw new BookingError(404, "Booking not found");
-    res.json({ success: true, booking });
+    res.json({ success: true, booking: withPhase(booking) });
   });
 }
 
@@ -55,7 +62,7 @@ for (const action of ["approve", "reject", "cancel", "complete"] as const) {
     async (req, res) => {
       const booking = await changeStatus(action, objectId.parse(req.params.bookingId),
         objectId.parse(res.locals.organizationId), res.locals.userId);
-      res.json({ success: true, booking });
+      res.json({ success: true, booking: withPhase(booking.toObject()) });
     });
 }
 
