@@ -4,7 +4,19 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
-import authRoutes from "./modules/auth/auth.routes.js"
+import authRoutes from "./modules/auth/auth.routes.js";
+import organizationRoutes from
+  "./modules/organization/organization.routes.js";
+import resourceRoutes from
+  "./modules/resource/resource.routes.js";
+import bookingRoutes from "./modules/booking/booking.routes.js";
+import multer from "multer";
+
+import type {
+  Request,
+  Response,
+  NextFunction,
+} from "express";
 
 const app = express();
 
@@ -24,8 +36,41 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
+app.use(
+  (
+    error: unknown,
+    _req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    if (error instanceof multer.MulterError) {
+      res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+      return;
+    }
+
+    if (
+      error instanceof Error &&
+      error.message ===
+        "Only JPG, PNG and WEBP images are allowed"
+    ) {
+      res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+      return;
+    }
+
+    next(error);
+  }
+);
 
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/organizations", organizationRoutes);
+app.use("/api/v1/resources", resourceRoutes);
+app.use("/api/v1/bookings", bookingRoutes);
 
 // Request logging
 if (process.env.NODE_ENV === "development") {
