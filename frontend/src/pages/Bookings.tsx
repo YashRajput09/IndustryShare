@@ -1,3 +1,4 @@
+import { ReviewEditor, type Review } from "./Reviews";
 import { Payment, type Receipt } from "./Payment";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
@@ -20,6 +21,8 @@ type Cost = {
   total: number;
 };
 export type Booking = {
+  review?: Review;
+  canReview?: boolean;
   demoPayment?: Receipt;
   _id: string;
   resource: { name: string; _id: string } | null;
@@ -506,6 +509,16 @@ export function Bookings({ membership }: { membership: Membership }) {
               <CostLines cost={b.cost} />
               Booking ID · {b._id}
             </details>
+            {!history && !incoming && b.status === "completed" && b.canReview && (
+              <ReviewEditor
+                booking={b}
+                org={org}
+                saved={(message) => {
+                  notify(message);
+                  refresh((n) => n + 1);
+                }}
+              />
+            )}
             <Payment
               booking={b}
               incoming={incoming}

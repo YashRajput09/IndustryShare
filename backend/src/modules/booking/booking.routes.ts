@@ -82,7 +82,12 @@ for (const direction of ["incoming", "outgoing"] as const) {
         .limit(limit).populate("resource", "name").lean(),
       Booking.countDocuments(filter)
     ]);
-    res.json({ success: true, bookings: bookings.map(b => withPhase(b)), pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } });
+    res.json({ success: true, bookings: bookings.map(b => ({
+      ...withPhase(b),
+      canReview: !incoming && b.status === "completed" &&
+        String(b.requestedBy) === String(res.locals.userId) &&
+        (!b.review || String(b.review.author) === String(res.locals.userId))
+    })), pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } });
   });
   router.get(path + "/:bookingId", role, async (req, res) => {
     const booking = await Booking.findOne({ ...scope(res.locals.organizationId),

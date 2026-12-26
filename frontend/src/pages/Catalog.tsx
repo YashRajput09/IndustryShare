@@ -1,3 +1,4 @@
+import { Reviews } from "./Reviews";
 import { Rental } from "./Bookings";
 import { Link, useSearchParams, useParams } from "react-router-dom";
 import {
@@ -230,6 +231,9 @@ export function Details({ signedIn }: { signedIn: boolean }) {
                 {m.organization?.name} · {m.address.city}
               </p>
               <p>{m.description}</p>
+              <p className="rating-summary">
+                {m.totalReviews ? `★ ${m.averageRating} / 5 · ${m.totalReviews} verified review${m.totalReviews === 1 ? "" : "s"}` : "No reviews yet"}
+              </p>
               <hr />
               <strong>{money(m.pricing.daily)} / day</strong>
               <p>
@@ -244,6 +248,11 @@ export function Details({ signedIn }: { signedIn: boolean }) {
             <Link className="btn" to={"/login?equipment=" + m._id}>
               Log in to check availability
             </Link>
+          )}
+          {signedIn ? (
+            <Reviews key={m._id} id={m._id} />
+          ) : (
+            <p>Sign in to read verified rental reviews.</p>
           )}
         </>
       ) : (

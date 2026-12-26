@@ -1,0 +1,110 @@
+.rv-box,
+.rv-list article {
+  border-top: 1px solid #dce4e9;
+  padding: 16px 0 6px;
+  margin-top: 14px;
+}
+.rv-list {
+  margin: 24px 0;
+}
+.rv-box p,
+.rv-list p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.rv-box fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+.rv-box legend {
+  font-size: 18px;
+  font-weight: 700;
+}
+.rv-picker {
+  display: flex;
+  align-items: center;
+  margin: 6px 0 14px;
+  flex-wrap: wrap;
+}
+.rv-picker label {
+  position: relative;
+  cursor: pointer;
+}
+.rv-picker input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.rv-picker span {
+  display: block;
+  font-size: 32px;
+  width: 42px;
+  line-height: 44px;
+  text-align: center;
+  color: #abb8c2;
+  border-radius: 6px;
+}
+.rv-picker input:focus-visible + span {
+  outline: 2px solid #155aa0;
+}
+.rv-picker label:hover span {
+  background: #fff4d8;
+}
+.rv-picker .rv-on,
+.rv-stars {
+  color: #cd8100;
+}
+.rv-stars {
+  letter-spacing: 2px;
+  font-size: 20px;
+}
+.rv-stars span {
+  color: #c7d0db;
+}
+.rv-picker strong {
+  margin-left: 10px;
+}
+.rv-box textarea {
+  display: block;
+  margin-top: 8px;
+  padding: 12px;
+  width: 100%;
+  font: inherit;
+  border: 1px solid #b9cad5;
+  border-radius: 8px;
+  resize: vertical;
+}
+.rv-count,
+.rv-list time {
+  font-size: 13px;
+  color: #546779;
+}
+.rv-count {
+  text-align: right;
+}
+.rv-box .rv-delete,
+.rv-box [role="alert"] {
+  color: #a32822;
+}
+.rv-box .views {
+  align-items: center;
+}
+.rv-box a {
+  text-decoration: underline;
+}
+.rv-list article > span + span,
+.rating-summary {
+  color: #087059;
+  font-weight: 600;
+}
+.rv-list time {
+  display: block;
+  margin: 6px 0;
+}
