@@ -19,7 +19,7 @@ export const requestSchema = z.strictObject({
 type Input = z.infer<typeof requestSchema>;
 const day = 86400000;
 const date = (time: number) => new Date(time).toISOString().slice(0, 10);
-const today = () => date(Date.now() + 330 * 60000); // IST
+export const today = () => date(Date.now() + 330 * 60000); // IST
 
 function paise(value: number) {
   const n = Math.round(value * 100);
