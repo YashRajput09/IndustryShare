@@ -1,0 +1,73 @@
+import { Router, type ErrorRequestHandler } from "express";
+import { z } from "zod";
+import { isAuthenticated } from "../../middlewares/auth.middleware.js";
+import { authorizeOrganization } from "../../middlewares/organization.middleware.js";
+import Booking from "./booking.model.js";
+import { BookingError, changeStatus, objectId, quote, requestBooking, requestSchema } from "./booking.service.js";
+
+const router = Router();
+const base = "/organization/:organizationId";
+const renter = authorizeOrganization("owner", "procurement_manager");
+const provider = authorizeOrganization("owner", "resource_manager");
+router.use(isAuthenticated);
+
+router.post(base + "/quote", renter, async (req, res) => {
+  const result = await quote(requestSchema.parse(req.body), objectId.parse(res.locals.organizationId));
+  res.json({ success: true, ...result });
+});
+
+router.post(base, renter, async (req, res) => {
+  const booking = await requestBooking(requestSchema.parse(req.body),
+    objectId.parse(res.locals.organizationId), res.locals.userId);
+  res.status(201).json({ success: true, booking });
+});
+
+const pagination = z.strictObject({
+  page: z.coerce.number().int().min(1).max(10000).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(10),
+  status: z.enum(["pending", "confirmed", "cancelled", "rejected", "completed"]).optional()
+});
+for (const direction of ["incoming", "outgoing"] as const) {
+  const incoming = direction === "incoming";
+  const path = base + "/" + direction;
+  const role = incoming ? provider : renter;
+  const scope = (org: string) => incoming ? { provider: objectId.parse(org) } : { renter: objectId.parse(org) };
+  router.get(path, role, async (req, res) => {
+    const { page, limit, status } = pagination.parse(req.query);
+    const filter = { ...scope(res.locals.organizationId), ...(status && { status }) };
+    const [bookings, total] = await Promise.all([
+      Booking.find(filter).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit)
+        .limit(limit).populate("resource", "name").lean(),
+      Booking.countDocuments(filter)
+    ]);
+    res.json({ success: true, bookings, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } });
+  });
+  router.get(path + "/:bookingId", role, async (req, res) => {
+    const booking = await Booking.findOne({ ...scope(res.locals.organizationId),
+      _id: objectId.parse(req.params.bookingId) }).lean();
+    if (!booking) throw new BookingError(404, "Booking not found");
+    res.json({ success: true, booking });
+  });
+}
+
+for (const action of ["approve", "reject", "cancel", "complete"] as const) {
+  router.patch(base + "/:bookingId/" + action, action === "cancel" ? renter : provider,
+    async (req, res) => {
+      const booking = await changeStatus(action, objectId.parse(req.params.bookingId),
+        objectId.parse(res.locals.organizationId), res.locals.userId);
+      res.json({ success: true, booking });
+    });
+}
+
+const errors: ErrorRequestHandler = (err, _req, res, _next) => {
+  if (err instanceof z.ZodError) {
+    res.status(400).json({ success: false, message: "Invalid booking data", issues: err.issues });
+  } else if (err instanceof BookingError) {
+    res.status(err.code).json({ success: false, message: err.message });
+  } else {
+    console.error("Booking operation failed", err);
+    res.status(500).json({ success: false, message: "Booking operation failed" });
+  }
+};
+router.use(errors);
+export default router;
