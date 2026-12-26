@@ -13,6 +13,8 @@ import { reviewRoutes } from "./booking.review.js";
 
 import { notificationRoutes } from "./booking.notifications.js";
 
+import { recommend } from "../recommendation/recommendation.js";
+
 const router = Router();
 const base = "/organization/:organizationId";
 const renter = authorizeOrganization("owner", "procurement_manager");
@@ -20,6 +22,11 @@ const provider = authorizeOrganization("owner", "resource_manager");
 router.use(isAuthenticated);
 router.use(reviewRoutes);
 router.use(notificationRoutes);
+
+router.get(base + "/recommendations", renter, async (req, res) => {
+  const result = await recommend(objectId.parse(res.locals.organizationId), req.query);
+  res.set("Cache-Control", "private, no-store").json({ success: true, ...result });
+});
 
 router.get("/resources/:resourceId/calendar", async (req, res) => {
   const result = await calendar(objectId.parse(req.params.resourceId), req.query);
