@@ -1,3 +1,4 @@
+import { Rental } from "./Bookings";
 import { Link, useSearchParams, useParams } from "react-router-dom";
 import {
   Search,
@@ -209,7 +210,7 @@ export function Catalog() {
     </main>
   );
 }
-export function Details() {
+export function Details({ signedIn }: { signedIn: boolean }) {
   const { id } = useParams();
   const { data, error } = useApi<{ resource: Machine }>("/resources/" + id);
   const m = data?.resource;
@@ -219,23 +220,32 @@ export function Details() {
         <ArrowLeft size={17} /> Marketplace
       </Link>
       {m ? (
-        <div className="detail">
-          <Photo item={m} />
-          <div>
-            <small>{label(m.category)}</small>
-            <h2>{m.name}</h2>
-            <p>
-              {m.organization?.name} · {m.address.city}
-            </p>
-            <p>{m.description}</p>
-            <hr />
-            <strong>{money(m.pricing.daily)} / day</strong>
-            <p>
-              Deposit {money(m.pricing.securityDeposit ?? 0)} ·{" "}
-              {m.minimumRentalDays}–{m.maximumRentalDays} days
-            </p>
+        <>
+          <div className="detail">
+            <Photo item={m} />
+            <div>
+              <small>{label(m.category)}</small>
+              <h2>{m.name}</h2>
+              <p>
+                {m.organization?.name} · {m.address.city}
+              </p>
+              <p>{m.description}</p>
+              <hr />
+              <strong>{money(m.pricing.daily)} / day</strong>
+              <p>
+                Deposit {money(m.pricing.securityDeposit ?? 0)} ·{" "}
+                {m.minimumRentalDays}–{m.maximumRentalDays} days
+              </p>
+            </div>
           </div>
-        </div>
+          {signedIn ? (
+            <Rental key={m._id} machine={m} />
+          ) : (
+            <Link className="btn" to={"/login?equipment=" + m._id}>
+              Log in to check availability
+            </Link>
+          )}
+        </>
       ) : (
         <p>{error || "Loading machine…"}</p>
       )}

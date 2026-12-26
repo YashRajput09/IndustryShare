@@ -19,6 +19,7 @@ function App() {
   const [user, set] = useState<User | null | undefined>();
   const [error, warn] = useState("");
   const location = useLocation();
+  const returnId = new URLSearchParams(location.search).get("equipment");
   useEffect(() => {
     api<{ user: User }>("/auth/me")
       .then((d) => set(d.user))
@@ -70,14 +71,21 @@ function App() {
       {error && <p role="alert">{error}</p>}
       <Routes>
         <Route path="/" element={<Catalog />} />
-        <Route path="/equipment/:id" element={<Details />} />
+        <Route path="/equipment/:id" element={<Details signedIn={!!user} />} />
         {["login", "register"].map((page) => (
           <Route
             key={page}
             path={"/" + page}
             element={
               user ? (
-                <Navigate to="/workspace" replace />
+                <Navigate
+                  to={
+                    returnId && /^[a-f0-9]{24}$/i.test(returnId)
+                      ? "/equipment/" + returnId
+                      : "/workspace"
+                  }
+                  replace
+                />
               ) : (
                 <Auth key={page} register={page === "register"} done={set} />
               )
