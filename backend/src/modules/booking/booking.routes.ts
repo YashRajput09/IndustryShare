@@ -15,6 +15,8 @@ import { notificationRoutes } from "./booking.notifications.js";
 
 import { recommend } from "../recommendation/recommendation.js";
 
+import { dashboard } from "../analytics/dashboard.js";
+
 const router = Router();
 const base = "/organization/:organizationId";
 const renter = authorizeOrganization("owner", "procurement_manager");
@@ -22,6 +24,12 @@ const provider = authorizeOrganization("owner", "resource_manager");
 router.use(isAuthenticated);
 router.use(reviewRoutes);
 router.use(notificationRoutes);
+
+router.get(base + "/dashboard", authorizeOrganization("owner"), async (req, res) => {
+  const result = await dashboard(objectId.parse(res.locals.organizationId),
+    objectId.parse(res.locals.userId), req.query);
+  res.set("Cache-Control", "private, no-store").json({ success: true, ...result });
+});
 
 router.get(base + "/recommendations", renter, async (req, res) => {
   const result = await recommend(objectId.parse(res.locals.organizationId), req.query);
