@@ -1,0 +1,139 @@
+.matches {
+  display: grid;
+  grid-template-columns: minmax(270px, 29%) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.matches h3 {
+  font-size: 21px;
+  letter-spacing: -0.6px;
+  margin: 3px 0 8px;
+  overflow-wrap: anywhere;
+}
+.match-form,
+.match-item,
+.match-summary {
+  padding: 24px;
+}
+.match-form label {
+  display: block;
+  font-weight: 700;
+  font-size: 14px;
+  margin: 15px 0;
+}
+.match-form input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  font-weight: 500;
+  min-width: 0;
+}
+.match-form button {
+  width: 100%;
+  justify-content: center;
+}
+.match-form .plain {
+  margin-top: 8px;
+}
+.match-summary {
+  background: #122b3d;
+  border-radius: 15px;
+  color: white;
+  overflow-wrap: anywhere;
+}
+.match-summary small {
+  color: #ffc269;
+}
+.match-summary p {
+  font-size: 14px;
+  color: #d6e1eb;
+  margin: 6px 0;
+}
+.match-summary button {
+  color: #14293c;
+  font-size: 13px;
+  padding: 6px 12px;
+}
+.match-summary details {
+  font-size: 13px;
+  margin: 10px 0 0;
+  color: #ffcb7f;
+}
+.match-item {
+  margin: 16px 0;
+}
+.match-head,
+.match-foot,
+.match-reasons,
+.match-reasons span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.match-head {
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.match-head .line {
+  color: #536676;
+  font-size: 14px;
+}
+.match-score {
+  font-size: 13px;
+  color: #14614f;
+  text-align: right;
+}
+.match-score strong {
+  font-size: 26px;
+  line-height: 1.1;
+}
+.match-reasons {
+  margin: 17px 0;
+  gap: 7px;
+}
+.match-reasons span {
+  font-size: 12px;
+  gap: 5px;
+  background: #eaf6f1;
+  color: #135c49;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.match-foot {
+  border-top: 1px solid #e3e9ef;
+  padding-top: 16px;
+  font-size: 14px;
+}
+.match-foot > div {
+  margin-right: auto;
+}
+.match-foot strong {
+  font-size: 19px;
+}
+.match-foot .btn,
+.match-foot button {
+  padding: 11px 15px;
+}
+@media (max-width: 820px) {
+  .matches {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .match-form,
+  .match-item,
+  .match-summary {
+    padding: 16px;
+  }
+  .match-foot > div {
+    width: 100%;
+  }
+  .match-foot {
+    gap: 7px;
+  }
+  .match-foot .btn,
+  .match-foot button {
+    padding: 10px;
+    font-size: 13px;
+  }
+}
