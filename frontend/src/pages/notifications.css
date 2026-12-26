@@ -1,0 +1,146 @@
+.inbox-bell span {
+  background: #ffb135;
+  color: #132534;
+  border-radius: 20px;
+  min-width: 23px;
+  padding: 1px 6px;
+  font-size: 13px;
+}
+dialog.inbox {
+  color: #132534;
+  padding: 0;
+  width: min(94vw, 550px);
+  max-width: 96vw;
+  max-height: 88dvh;
+  border: 0;
+  border-radius: 17px;
+  box-shadow: 0 14px 50px #10253535;
+}
+.inbox[open] {
+  display: flex;
+  flex-direction: column;
+}
+.inbox::backdrop {
+  background: #0e22339e;
+}
+.inbox-top,
+.inbox-actions,
+.inbox-pages,
+.inbox-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.inbox-top {
+  padding: 20px 24px;
+  background: #122534;
+  color: white;
+  flex-wrap: nowrap;
+}
+.inbox-top small {
+  color: #ffbf52;
+  overflow-wrap: anywhere;
+}
+.inbox-top h2 {
+  font-size: 23px;
+  margin: 2px 0 0;
+  letter-spacing: -0.5px;
+}
+.inbox-actions,
+.inbox-pages {
+  padding: 12px 18px;
+  border-block: 1px solid #e1e8ee;
+}
+.inbox button {
+  font-size: 13px;
+  padding: 8px 10px;
+}
+.inbox .plain {
+  background: transparent;
+  border: none;
+}
+.inbox .plain:hover {
+  text-decoration: underline;
+}
+.inbox-actions button[aria-pressed="true"] {
+  background: #122534;
+  color: white;
+}
+.inbox-actions .plain:first-of-type {
+  margin-left: auto;
+}
+.inbox-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 80px;
+}
+.inbox-body > p {
+  padding: 12px 24px;
+}
+.inbox article {
+  display: flex;
+  gap: 14px;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid #dde5eb;
+  border-left: 4px solid transparent;
+}
+.inbox .fresh {
+  background: #fffbf3;
+  border-left-color: #ffab24;
+}
+.inbox-icon {
+  background: #edf2f6;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  height: 38px;
+}
+.fresh .inbox-icon {
+  background: #ffebc1;
+  color: #805004;
+}
+.inbox-meta,
+.inbox time {
+  font-size: 13px;
+  color: #526575;
+  display: block;
+  margin-top: 3px;
+}
+.inbox-links {
+  justify-content: flex-start;
+  gap: 18px;
+  font-size: 13px;
+  color: #075c65;
+  margin-top: 6px;
+}
+.inbox-links .plain {
+  padding: 5px 0;
+}
+.inbox-links a {
+  text-decoration: underline;
+}
+@media (max-width: 500px) {
+  .inbox-actions,
+  .inbox-pages {
+    padding: 9px;
+    gap: 3px;
+  }
+  .inbox button {
+    padding: 7px 5px;
+    font-size: 12px;
+  }
+  .inbox article {
+    padding: 13px 10px;
+    gap: 9px;
+  }
+  .inbox-links {
+    gap: 10px;
+    font-size: 12px;
+  }
+  .inbox-top {
+    padding: 15px;
+  }
+}
