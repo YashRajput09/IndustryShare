@@ -60,6 +60,7 @@ router.post(base, renter, async (req, res) => {
 });
 
 const pagination = z.strictObject({
+  payments: z.enum(["all", "paid", "refunded", "deposit_returned"]).optional(),
   page: z.coerce.number().int().min(1).max(10000).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(10),
   status: z.enum(["pending", "confirmed", "cancelled", "rejected", "completed"]).optional()
@@ -70,10 +71,14 @@ for (const direction of ["incoming", "outgoing"] as const) {
   const role = incoming ? provider : renter;
   const scope = (org: string) => incoming ? { provider: objectId.parse(org) } : { renter: objectId.parse(org) };
   router.get(path, role, async (req, res) => {
-    const { page, limit, status } = pagination.parse(req.query);
-    const filter = { ...scope(res.locals.organizationId), ...(status && { status }) };
+    const { page, limit, status, payments } = pagination.parse(req.query);
+    const filter = {
+      ...scope(res.locals.organizationId), ...(status && { status }),
+      ...(payments && { "demoPayment.status": payments === "all"
+        ? { $exists: true } : payments })
+    };
     const [bookings, total] = await Promise.all([
-      Booking.find(filter).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit)
+      Booking.find(filter).sort(payments ? { "demoPayment.paidAt": -1, _id: -1 } : { createdAt: -1, _id: -1 }).skip((page - 1) * limit)
         .limit(limit).populate("resource", "name").lean(),
       Booking.countDocuments(filter)
     ]);

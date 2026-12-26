@@ -1,3 +1,4 @@
+import { Payment, type Receipt } from "./Payment";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -18,7 +19,8 @@ type Cost = {
   deposit: number;
   total: number;
 };
-type Booking = {
+export type Booking = {
+  demoPayment?: Receipt;
   _id: string;
   resource: { name: string; _id: string } | null;
   cost: Cost;
@@ -360,6 +362,7 @@ export function Bookings({ membership }: { membership: Membership }) {
   const [version, refresh] = useState(0),
     [busy, lock] = useState(false),
     [message, notify] = useState("");
+  const [history, showHistory] = useState(false);
   const incoming = side === "incoming";
   const path =
     base(org) +
@@ -368,7 +371,11 @@ export function Bookings({ membership }: { membership: Membership }) {
     "?page=" +
     page +
     "&limit=8" +
-    (status ? "&status=" + status : "");
+    (history
+      ? "&payments=" + (status || "all")
+      : status
+        ? "&status=" + status
+        : "");
   const { data, error } = useApi<{
     bookings: Booking[];
     pagination: { totalPages: number; total: number };
@@ -382,7 +389,12 @@ export function Bookings({ membership }: { membership: Membership }) {
           (b.resource?.name ?? "this machine") +
           " on " +
           dayLabel(b.startDate) +
-          "?",
+          "?" +
+          (verb === "cancel" && b.demoPayment?.status === "paid"
+            ? " This will refund the full demo payment of " +
+              money(b.demoPayment.amount) +
+              "."
+            : ""),
       )
     )
       return;
@@ -393,7 +405,16 @@ export function Bookings({ membership }: { membership: Membership }) {
         {},
         "PATCH",
       );
-      notify("Booking " + d.booking.status + ".");
+      notify(
+        "Booking " +
+          d.booking.status +
+          "." +
+          (d.booking.demoPayment?.refundedAmount
+            ? " Demo refund recorded for " +
+              money(d.booking.demoPayment.refundedAmount) +
+              "."
+            : ""),
+      );
       setPage(1);
     } catch (e) {
       notify((e as Error).message);
@@ -404,6 +425,22 @@ export function Bookings({ membership }: { membership: Membership }) {
   }
   return (
     <fieldset className="rental" disabled={busy}>
+      <div className="payTabs">
+        {["Bookings list", "Payment history"].map((name, i) => (
+          <button
+            key={name}
+            aria-pressed={history === !!i}
+            onClick={() => {
+              showHistory(!!i);
+              setPage(1);
+              setStatus("");
+              notify("");
+            }}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
       <div className="heading">
         <div className="views">
           {["outgoing", "incoming"]
@@ -424,7 +461,7 @@ export function Bookings({ membership }: { membership: Membership }) {
             ))}
         </div>
         <select
-          aria-label="Booking status"
+          aria-label={history ? "Payment status" : "Booking status"}
           value={status}
           onChange={(e) => {
             setStatus(e.target.value);
@@ -432,11 +469,14 @@ export function Bookings({ membership }: { membership: Membership }) {
           }}
         >
           <option value="">All statuses</option>
-          {["pending", "confirmed", "rejected", "cancelled", "completed"].map(
-            (s) => (
-              <option key={s}>{s}</option>
-            ),
-          )}
+          {(history
+            ? ["paid", "refunded", "deposit_returned"]
+            : ["pending", "confirmed", "rejected", "cancelled", "completed"]
+          ).map((s) => (
+            <option key={s} value={s}>
+              {s.replaceAll("_", " ")}
+            </option>
+          ))}
         </select>
         <button onClick={() => refresh((n) => n + 1)}>Refresh</button>
       </div>
@@ -446,7 +486,9 @@ export function Bookings({ membership }: { membership: Membership }) {
       ) : !data ? (
         <p>Loading bookings…</p>
       ) : !data.bookings.length ? (
-        <p>No {side} bookings here.</p>
+        <p>
+          No {side} {history ? "payments" : "bookings"} here.
+        </p>
       ) : (
         data.bookings.map((b) => (
           <article key={b._id} className="card pad request">
@@ -464,35 +506,43 @@ export function Bookings({ membership }: { membership: Membership }) {
               <CostLines cost={b.cost} />
               Booking ID · {b._id}
             </details>
-            <div className="views">
-              {incoming && b.status === "pending" && (
-                <>
-                  {b.phase !== "expired" && (
-                    <button
-                      className="btn"
-                      onClick={() => action(b, "approve")}
-                    >
-                      Approve
-                    </button>
-                  )}
-                  <button onClick={() => action(b, "reject")}>Reject</button>
-                </>
-              )}
-              {incoming && b.phase === "awaiting_completion" && (
-                <button onClick={() => action(b, "complete")}>
-                  Complete rental
-                </button>
-              )}
-              {!incoming &&
-                (b.status === "pending" || b.phase === "upcoming") && (
-                  <button
-                    className="archive"
-                    onClick={() => action(b, "cancel")}
-                  >
-                    Cancel booking
+            <Payment
+              booking={b}
+              incoming={incoming}
+              org={org}
+              refresh={() => refresh((n) => n + 1)}
+            />
+            {!history && (
+              <div className="views">
+                {incoming && b.status === "pending" && (
+                  <>
+                    {b.phase !== "expired" && (
+                      <button
+                        className="btn"
+                        onClick={() => action(b, "approve")}
+                      >
+                        Approve
+                      </button>
+                    )}
+                    <button onClick={() => action(b, "reject")}>Reject</button>
+                  </>
+                )}
+                {incoming && b.phase === "awaiting_completion" && (
+                  <button onClick={() => action(b, "complete")}>
+                    Complete rental
                   </button>
                 )}
-            </div>
+                {!incoming &&
+                  (b.status === "pending" || b.phase === "upcoming") && (
+                    <button
+                      className="archive"
+                      onClick={() => action(b, "cancel")}
+                    >
+                      Cancel booking
+                    </button>
+                  )}
+              </div>
+            )}
           </article>
         ))
       )}
