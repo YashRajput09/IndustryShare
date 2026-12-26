@@ -1,3 +1,5 @@
+import { Bookings } from "./Bookings";
+import { useSearchParams } from "react-router-dom";
 import { Inventory } from "./Inventory";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
@@ -227,8 +229,11 @@ export function Workspace({ user }: { user: User }) {
   const { data, error } = useApi<{ organizations: Membership[] }>(
     "/organizations/my",
   );
-  const [inventory, showInventory] = useState(false);
-  const [choice, set] = useState("");
+  const [params] = useSearchParams();
+  const [view, show] = useState(
+    params.get("tab") === "bookings" ? "bookings" : "overview",
+  );
+  const [choice, set] = useState(params.get("org") ?? "");
   const selected =
     data?.organizations.find((m) => m.organization._id === choice) ??
     data?.organizations[0];
@@ -259,19 +264,27 @@ export function Workspace({ user }: { user: User }) {
         <>
           <div className="views">
             <button
-              className={!inventory ? "selected" : ""}
-              onClick={() => showInventory(false)}
+              className={view === "overview" ? "selected" : ""}
+              onClick={() => show("overview")}
             >
               Overview
             </button>
             <button
-              className={inventory ? "selected" : ""}
-              onClick={() => showInventory(true)}
+              className={view === "inventory" ? "selected" : ""}
+              onClick={() => show("inventory")}
             >
               My equipment
             </button>
+            <button
+              className={view === "bookings" ? "selected" : ""}
+              onClick={() => show("bookings")}
+            >
+              Bookings
+            </button>
           </div>
-          {inventory ? (
+          {view === "bookings" ? (
+            <Bookings key={selected.organization._id} membership={selected} />
+          ) : view === "inventory" ? (
             <Inventory key={selected.organization._id} membership={selected} />
           ) : selected.role === "owner" ? (
             <Dashboard

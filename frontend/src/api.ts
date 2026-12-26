@@ -14,17 +14,26 @@ export type Machine = {
   pricing: { daily: number; securityDeposit: number };
   averageRating: number;
   totalReviews: number;
-  organization: { name: string };
+  organization: { _id: string; name: string };
+  operatorAvailable: boolean;
+  operatorCharges: number;
+  deliveryAvailable: boolean;
+  deliveryCharges: number;
+  isUnderMaintenance: boolean;
   minimumRentalDays: number;
   maximumRentalDays: number;
 };
 export const money = (n: number) => "₹" + n.toLocaleString("en-IN");
-export async function api<T>(path: string, body?: object): Promise<T> {
+export async function api<T>(
+  path: string,
+  body?: object,
+  method = "POST",
+): Promise<T> {
   const r = await fetch("/api/v1" + path, {
     credentials: "include",
     ...(body
       ? {
-          method: "POST",
+          method,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
         }
@@ -38,7 +47,7 @@ export async function api<T>(path: string, body?: object): Promise<T> {
     );
   return data;
 }
-export function useApi<T>(path: string) {
+export function useApi<T>(path: string, version = 0) {
   const [state, set] = useState<{ path: string; data?: T; error?: string }>({
     path: "",
   });
@@ -51,6 +60,6 @@ export function useApi<T>(path: string) {
     return () => {
       live = false;
     };
-  }, [path]);
+  }, [path, version]);
   return state.path === path ? state : { path };
 }
