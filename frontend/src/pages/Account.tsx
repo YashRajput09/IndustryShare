@@ -1,3 +1,4 @@
+import { Notifications } from "./Notifications";
 import { Bookings } from "./Bookings";
 import { useSearchParams } from "react-router-dom";
 import { Inventory } from "./Inventory";
@@ -281,6 +282,7 @@ export function Workspace({ user }: { user: User }) {
             >
               Bookings
             </button>
+            <Notifications key={selected.organization._id} organization={selected.organization} />
           </div>
           {view === "bookings" ? (
             <Bookings key={selected.organization._id} membership={selected} />
