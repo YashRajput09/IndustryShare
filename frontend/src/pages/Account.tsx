@@ -1,3 +1,4 @@
+import { Dashboard } from "./Dashboard";
 import { Recommendations } from "./Recommendations";
 import { Notifications } from "./Notifications";
 import { Bookings } from "./Bookings";
@@ -6,7 +7,7 @@ import { Inventory } from "./Inventory";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { api, useApi, money, type User, type Membership } from "../api";
+import { api, useApi, type User, type Membership } from "../api";
 function useAction() {
   const [error, warn] = useState(""),
     [busy, set] = useState(false);
@@ -141,90 +142,6 @@ function CreateOrg() {
         Save organization
       </button>
     </form>
-  );
-}
-type Metrics = {
-  month: string;
-  inventory: { published: number };
-  unreadCount: number;
-  scheduledUtilization: { percent: number };
-  incoming: { total: number };
-  outgoing: { total: number };
-  demoCashFlow: {
-    selected: { net: number };
-    monthly: { month: string; earnings: number; expenses: number }[];
-  };
-};
-function Dashboard({ id }: { id: string }) {
-  const [month, set] = useState("");
-  const { data, error } = useApi<Metrics>(
-    "/bookings/organization/" +
-      id +
-      "/dashboard" +
-      (month ? "?month=" + month : ""),
-  );
-  const max = Math.max(
-    1,
-    ...(data?.demoCashFlow.monthly.flatMap((r) => [
-      Math.abs(r.earnings),
-      Math.abs(r.expenses),
-    ]) || []),
-  );
-  return (
-    <>
-      <div className="heading">
-        <h3>Owner overview</h3>
-        <input
-          aria-label="Report month"
-          type="month"
-          value={month || data?.month || ""}
-          onChange={(e) => set(e.target.value)}
-        />
-      </div>
-      {error ? (
-        <p role="alert">{error}</p>
-      ) : !data ? (
-        <p>Loading analytics…</p>
-      ) : (
-        <>
-          <div className="cards">
-            {Object.entries({
-              "Published machines": data.inventory.published,
-              "Booked capacity": data.scheduledUtilization.percent + "%",
-              "Net demo cash flow": money(data.demoCashFlow.selected.net),
-              "All incoming bookings": data.incoming.total,
-              "All outgoing bookings": data.outgoing.total,
-              "Unread notifications": data.unreadCount,
-            }).map(([title, value]) => (
-              <div className="card pad" key={title}>
-                {title}
-                <h2>{value}</h2>
-              </div>
-            ))}
-          </div>
-          <section className="card pad report">
-            <h3>Demo rental cash flow</h3>
-            <p>Receipts in teal · Expenses in orange · Deposits excluded</p>
-            {data.demoCashFlow.monthly.map((r) => (
-              <div className="row" key={r.month}>
-                <b>{r.month}</b>
-                <div>
-                  <div
-                    style={{ width: (Math.abs(r.earnings) / max) * 100 + "%" }}
-                  />
-                  <div
-                    style={{ width: (Math.abs(r.expenses) / max) * 100 + "%" }}
-                  />
-                </div>
-                <span>
-                  {money(r.earnings)} / {money(r.expenses)}
-                </span>
-              </div>
-            ))}
-          </section>
-        </>
-      )}
-    </>
   );
 }
 export function Workspace({ user }: { user: User }) {
