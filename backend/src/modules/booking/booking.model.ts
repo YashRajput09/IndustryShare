@@ -1,3 +1,4 @@
+import { eventSchema } from "./booking.events.js";
 import { Schema, model } from "mongoose";
 
 const amount = { type: Number, required: true, min: 0 };
@@ -19,6 +20,7 @@ const review = new Schema({
 }, { _id: false });
 
 const schema = new Schema({
+  events: { type: [eventSchema], default: undefined, select: false },
   review: { type: review, default: undefined },
   demoPayment: { type: demoPayment, default: undefined },
   resource: id("Resource"),
