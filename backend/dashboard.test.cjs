@@ -101,6 +101,11 @@ async function run(){
   assert.equal(d.mostBooked[0].bookings,2)
   assert.equal(d.topRated[0].name,'Laser Cutter')
   const jan=await get(provider,'month=2027-01&months=2')
+  assert.deepEqual(jan.rentalStarts, [
+    {month:'2026-12',incoming:2,outgoing:1},
+    {month:'2027-01',incoming:0,outgoing:0}
+  ])
+  assert.deepEqual(d.rentalStarts.at(-2),{month:'2026-11',incoming:1,outgoing:0})
   assert.equal(jan.scheduledUtilization.bookedDays,2)
   assert.equal(jan.demoCashFlow.monthly.length,2)
   const nov=await get(provider,'month=2026-11')
@@ -110,6 +115,7 @@ async function run(){
   assert.equal(zero.scheduledUtilization.percent,0)
   assert.equal(zero.demoCashFlow.selected.net,0)
   assert.equal(zero.incoming.total,0)
+  assert.ok(zero.rentalStarts.every(r=>!r.incoming && !r.outgoing))
   const rent=await get(renter)
   assert.equal(rent.demoCashFlow.selected.expenses,166000)
   assert.equal(rent.unreadCount,1)

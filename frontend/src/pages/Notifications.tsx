@@ -22,7 +22,7 @@ type Inbox = {
 function badge(kind: string) {
   if (["paid", "refunded", "deposit_returned"].includes(kind))
     return <Wallet size={19} />;
-  if (kind.startsWith("review")) return <Star size={19} />;
+  if (kind?.startsWith("review")) return <Star size={19} />;
   return <CalendarDays size={19} />;
 }
 export function Notifications({
@@ -171,13 +171,13 @@ export function Notifications({
             <article key={n._id} className={n.read ? "" : "fresh"}>
               <div className="inbox-icon">{badge(n.kind)}</div>
               <div>
-                <strong>{n.message}</strong>
+                <strong>{n.message || "Booking update"}</strong>
                 <div className="inbox-meta">
                   {n.audience === "provider" ? "Incoming" : "Outgoing"} ·
                   Booking #{n.bookingId.slice(-6).toUpperCase()}
                 </div>
                 <time dateTime={n.createdAt}>
-                  {new Date(n.createdAt).toLocaleString("en-IN", {
+                  {n.createdAt && new Date(n.createdAt).toLocaleString("en-IN", {
                     dateStyle: "medium",
                     timeStyle: "short",
                   })}

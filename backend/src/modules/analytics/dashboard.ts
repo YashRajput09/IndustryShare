@@ -22,6 +22,7 @@ export async function dashboard(org: Types.ObjectId, user: Types.ObjectId, raw: 
     month: new Date(Date.UTC(year, m + i + 1 - query.months, 1)).toISOString().slice(0, 7),
     incomingPaise: 0, outgoingPaise: 0
   }));
+  const rentalStarts = series.map(({ month }) => ({ month, incoming: 0, outgoing: 0 }));
   const resources = await Resource.find({ organization: org })
     .select("name status isUnderMaintenance averageRating totalReviews createdAt").lean();
   const inventory = { total: resources.length, published: 0, draft: 0, paused: 0, archived: 0, maintenance: 0 };
@@ -64,7 +65,11 @@ export async function dashboard(org: Types.ObjectId, user: Types.ObjectId, raw: 
         if (refunded) refunded[field] -= amount;
       }
     }
-    if (!provider || (b.status !== "confirmed" && b.status !== "completed")) continue;
+    if (b.status !== "confirmed" && b.status !== "completed") continue;
+    // Count each rental once, even if it occupies capacity in several months.
+    const period = rentalStarts.find(row => row.month === b.startDate.slice(0, 7));
+    if (period) period[provider ? "incoming" : "outgoing"]++;
+    if (!provider) continue;
     const machine = machines.get(String(b.resource));
     if (!machine?.capacityDays) continue;
     const from = Math.max(end - machine.capacityDays * day, Date.parse(b.startDate));
@@ -82,7 +87,7 @@ export async function dashboard(org: Types.ObjectId, user: Types.ObjectId, raw: 
   })).sort((a,b) => b.bookings - a.bookings || b.bookedDays - a.bookedDays || a.name.localeCompare(b.name));
   const bookedDays = usage.reduce((n,r) => n + r.bookedDays, 0);
   const capacityDays = usage.reduce((n,r) => n + r.capacityDays, 0);
-  return { month, timezone: "Asia/Kolkata", inventory, incoming, outgoing, unreadCount, recent,
+  return { month, timezone: "Asia/Kolkata", inventory, incoming, outgoing, rentalStarts, unreadCount, recent,
     demoCashFlow: { currency: "INR", selected: monthly[monthly.length - 1], monthly },
     scheduledUtilization: { bookedDays, capacityDays, percent: percent(bookedDays, capacityDays), machines: usage },
     mostBooked: usage.filter(r => r.bookings).slice(0,5),
