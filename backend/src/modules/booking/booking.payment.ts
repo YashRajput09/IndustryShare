@@ -1,4 +1,3 @@
-import { notice, appendEvents } from "./booking.events.js";
 import { randomUUID } from "node:crypto";
 import type { Types } from "mongoose";
 import Booking from "./booking.model.js";
@@ -22,7 +21,7 @@ export async function simulatePayment(id: Types.ObjectId, renter: Types.ObjectId
   const updated = await Booking.findOneAndUpdate({
     ...scope, status: "confirmed", endDate: { $gt: today() }, "cost.total": total,
     demoPayment: { $exists: false }
-  }, { ...appendEvents(notice("provider", "paid")), $set: {
+  }, { $set: {
     updatedBy: user,
     demoPayment: { reference: "DEMO-" + randomUUID(), currency: "INR", paidBy: user,
       paidAt: new Date(), amount: total, status: "paid", refundedAmount: 0 }

@@ -9,32 +9,11 @@ import { calendar, withPhase } from "./booking.calendar.js";
 
 import { simulatePayment } from "./booking.payment.js";
 
-import { reviewRoutes } from "./booking.review.js";
-
-import { notificationRoutes } from "./booking.notifications.js";
-
-import { recommend } from "../recommendation/recommendation.js";
-
-import { dashboard } from "../analytics/dashboard.js";
-
 const router = Router();
 const base = "/organization/:organizationId";
 const renter = authorizeOrganization("owner", "procurement_manager");
 const provider = authorizeOrganization("owner", "resource_manager");
 router.use(isAuthenticated);
-router.use(reviewRoutes);
-router.use(notificationRoutes);
-
-router.get(base + "/dashboard", authorizeOrganization("owner"), async (req, res) => {
-  const result = await dashboard(objectId.parse(res.locals.organizationId),
-    objectId.parse(res.locals.userId), req.query);
-  res.set("Cache-Control", "private, no-store").json({ success: true, ...result });
-});
-
-router.get(base + "/recommendations", renter, async (req, res) => {
-  const result = await recommend(objectId.parse(res.locals.organizationId), req.query);
-  res.set("Cache-Control", "private, no-store").json({ success: true, ...result });
-});
 
 router.get("/resources/:resourceId/calendar", async (req, res) => {
   const result = await calendar(objectId.parse(req.params.resourceId), req.query);
@@ -56,11 +35,10 @@ router.post(base + "/quote", renter, async (req, res) => {
 router.post(base, renter, async (req, res) => {
   const booking = await requestBooking(requestSchema.parse(req.body),
     objectId.parse(res.locals.organizationId), res.locals.userId);
-  res.status(201).json({ success: true, booking: withPhase(booking.toObject({ useProjection: true })) });
+  res.status(201).json({ success: true, booking: withPhase(booking.toObject()) });
 });
 
 const pagination = z.strictObject({
-  payments: z.enum(["all", "paid", "refunded", "deposit_returned"]).optional(),
   page: z.coerce.number().int().min(1).max(10000).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(10),
   status: z.enum(["pending", "confirmed", "cancelled", "rejected", "completed"]).optional()
@@ -71,14 +49,10 @@ for (const direction of ["incoming", "outgoing"] as const) {
   const role = incoming ? provider : renter;
   const scope = (org: string) => incoming ? { provider: objectId.parse(org) } : { renter: objectId.parse(org) };
   router.get(path, role, async (req, res) => {
-    const { page, limit, status, payments } = pagination.parse(req.query);
-    const filter = {
-      ...scope(res.locals.organizationId), ...(status && { status }),
-      ...(payments && { "demoPayment.status": payments === "all"
-        ? { $exists: true } : payments })
-    };
+    const { page, limit, status } = pagination.parse(req.query);
+    const filter = { ...scope(res.locals.organizationId), ...(status && { status }) };
     const [bookings, total] = await Promise.all([
-      Booking.find(filter).sort(payments ? { "demoPayment.paidAt": -1, _id: -1 } : { createdAt: -1, _id: -1 }).skip((page - 1) * limit)
+      Booking.find(filter).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit)
         .limit(limit).populate("resource", "name").lean(),
       Booking.countDocuments(filter)
     ]);
@@ -97,7 +71,7 @@ for (const action of ["approve", "reject", "cancel", "complete"] as const) {
     async (req, res) => {
       const booking = await changeStatus(action, objectId.parse(req.params.bookingId),
         objectId.parse(res.locals.organizationId), res.locals.userId);
-      res.json({ success: true, booking: withPhase(booking.toObject({ useProjection: true })) });
+      res.json({ success: true, booking: withPhase(booking.toObject()) });
     });
 }
 
