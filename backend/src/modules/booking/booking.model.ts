@@ -1,4 +1,3 @@
-import { eventSchema } from "./booking.events.js";
 import { Schema, model } from "mongoose";
 
 const amount = { type: Number, required: true, min: 0 };
@@ -11,17 +10,7 @@ const demoPayment = new Schema({
   refundedAmount: amount, refundedAt: Date
 }, { _id: false });
 
-const review = new Schema({
-  author: id("User"),
-  rating: { type: Number, min: 1, max: 5, required: true, validate: Number.isInteger },
-  comment: { type: String, trim: true, maxlength: 1000, default: "" },
-  createdAt: { type: Date, required: true },
-  updatedAt: { type: Date, required: true }
-}, { _id: false });
-
 const schema = new Schema({
-  events: { type: [eventSchema], default: undefined, select: false },
-  review: { type: review, default: undefined },
   demoPayment: { type: demoPayment, default: undefined },
   resource: id("Resource"),
   provider: id("Organization"),
@@ -51,6 +40,4 @@ schema.index({ resource: 1, reservedDays: 1 }, {
 });
 schema.index({ provider: 1, createdAt: -1, _id: -1 });
 schema.index({ renter: 1, createdAt: -1, _id: -1 });
-schema.index({ resource: 1, "review.createdAt": -1, _id: -1 },
-  { partialFilterExpression: { "review.rating": { $exists: true } } });
 export default model("Booking", schema);
