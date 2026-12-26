@@ -1,3 +1,4 @@
+import { notice, appendEvents } from "./booking.events.js";
 import { Router } from "express";
 import { Types } from "mongoose";
 import { z } from "zod";
@@ -42,7 +43,9 @@ async function mutate(action: "post" | "patch" | "delete", bookingId: Types.Obje
     };
     const result = await Booking.updateOne({ _id: bookingId, renter, status: "completed",
       review: { $exists: action !== "post" } },
-      review ? { $set: { review } } : { $unset: { review: 1 } },
+      { ...appendEvents(notice("provider", action === "post" ? "reviewed" :
+        action === "patch" ? "review_edited" : "review_deleted")),
+        ...(review ? { $set: { review } } : { $unset: { review: 1 } }) },
       { session, runValidators: true });
     if (!result.matchedCount) throw new BookingError(409, "Review changed. Refresh and retry");
 

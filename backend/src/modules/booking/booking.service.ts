@@ -1,3 +1,4 @@
+import { notice, appendEvents } from "./booking.events.js";
 import { z } from "zod";
 import { Types } from "mongoose";
 import Resource from "../resource/resource.model.js";
@@ -74,7 +75,7 @@ export async function requestBooking(input: Input, renter: Types.ObjectId, user:
   if (!available) throw conflict();
   const { resourceId, ...options } = input;
   return Booking.create({ ...options, resource: resourceId, renter, provider, cost,
-    requestedBy: user, updatedBy: user });
+    requestedBy: user, updatedBy: user, events: [notice("provider", "requested")] });
 }
 
 let indexes: Promise<void> | undefined;
@@ -119,9 +120,13 @@ export async function changeStatus(action: "approve" | "reject" | "cancel" | "co
     "demoPayment.status": action === "cancel" ? "refunded" : "deposit_returned",
     "demoPayment.refundedAmount": refund, "demoPayment.refundedAt": new Date()
   } : {};
+  const events = [action === "cancel" ? notice("provider", "cancelled") :
+    notice("renter", action === "approve" ? "approved" : action === "reject" ? "rejected" : "completed")];
+  if (payment?.status === "paid" && refund && refund > 0)
+    events.push(notice("renter", action === "cancel" ? "refunded" : "deposit_returned"));
   try {
     const updated = await Booking.findOneAndUpdate({ ...scope, status: b.status, ...guard },
-      { $set: { status, updatedBy: user, reservedDays, ...settlement } }, { returnDocument: "after", runValidators: true });
+      { ...appendEvents(...events), $set: { status, updatedBy: user, reservedDays, ...settlement } }, { returnDocument: "after", runValidators: true });
     if (!updated) throw invalid;
     return updated;
   } catch (error) {
