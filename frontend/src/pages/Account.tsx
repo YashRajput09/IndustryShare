@@ -1,3 +1,4 @@
+import { Inventory } from "./Inventory";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
@@ -226,6 +227,7 @@ export function Workspace({ user }: { user: User }) {
   const { data, error } = useApi<{ organizations: Membership[] }>(
     "/organizations/my",
   );
+  const [inventory, showInventory] = useState(false);
   const [choice, set] = useState("");
   const selected =
     data?.organizations.find((m) => m.organization._id === choice) ??
@@ -255,7 +257,23 @@ export function Workspace({ user }: { user: User }) {
         <p>Loading…</p>
       ) : selected ? (
         <>
-          {selected.role === "owner" ? (
+          <div className="views">
+            <button
+              className={!inventory ? "selected" : ""}
+              onClick={() => showInventory(false)}
+            >
+              Overview
+            </button>
+            <button
+              className={inventory ? "selected" : ""}
+              onClick={() => showInventory(true)}
+            >
+              My equipment
+            </button>
+          </div>
+          {inventory ? (
+            <Inventory key={selected.organization._id} membership={selected} />
+          ) : selected.role === "owner" ? (
             <Dashboard
               key={selected.organization._id}
               id={selected.organization._id}
