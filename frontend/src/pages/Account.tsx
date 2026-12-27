@@ -1,3 +1,4 @@
+import { Team } from "./Team";
 import { Dashboard } from "./Dashboard";
 import { Recommendations } from "./Recommendations";
 import { Notifications } from "./Notifications";
@@ -157,7 +158,11 @@ export function Workspace({ user }: { user: User }) {
     data?.organizations.find((m) => m.organization._id === choice) ??
     data?.organizations[0];
   const canRent = selected?.role === "owner" || selected?.role === "procurement_manager";
-  const active = view === "matches" && !canRent ? "overview" : view;
+  const active =
+    (view === "matches" && !canRent) ||
+    (view === "team" && selected?.role !== "owner")
+      ? "overview"
+      : view;
   return (
     <main className="wrap results">
       <small>Workspace · {user.fullName}</small>
@@ -210,6 +215,14 @@ export function Workspace({ user }: { user: User }) {
                 Recommendations
               </button>
             )}
+            {selected.role === "owner" && (
+              <button
+                className={active === "team" ? "selected" : ""}
+                onClick={() => show("team")}
+              >
+                Members
+              </button>
+            )}
             <Notifications key={selected.organization._id} organization={selected.organization} />
             {selected.role === "owner" && (
               <Link className="org-settings" to={"/settings?org=" + selected.organization._id}>
@@ -217,7 +230,9 @@ export function Workspace({ user }: { user: User }) {
               </Link>
             )}
           </div>
-          {active === "matches" ? (
+          {active === "team" ? (
+            <Team key={selected.organization._id} organization={selected.organization} />
+          ) : active === "matches" ? (
             <Recommendations key={selected.organization._id} org={selected.organization._id} />
           ) : view === "bookings" ? (
             <Bookings key={selected.organization._id} membership={selected} />
