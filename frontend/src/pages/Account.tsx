@@ -1,3 +1,4 @@
+import { LayoutDashboard, Boxes, CalendarDays, Sparkles, Users, Settings2 } from "lucide-react";
 import { Team } from "./Team";
 import { Dashboard } from "./Dashboard";
 import { Recommendations } from "./Recommendations";
@@ -164,10 +165,10 @@ export function Workspace({ user }: { user: User }) {
       ? "overview"
       : view;
   return (
-    <main className="wrap results">
+    <main className="wrap results workspace">
       <small>Workspace · {user.fullName}</small>
       <div className="heading">
-        <h2>My organizations</h2>
+        <h2>{selected ? selected.organization.name : "My organizations"}</h2>
         {selected && (
           <select
             aria-label="Organization"
@@ -188,31 +189,31 @@ export function Workspace({ user }: { user: User }) {
         <p>Loading…</p>
       ) : selected ? (
         <>
-          <div className="views">
+          <div className="views work-nav">
             <button
               className={active === "overview" ? "selected" : ""}
               onClick={() => show("overview")}
             >
-              Overview
+              <LayoutDashboard size={16} /> Overview
             </button>
             <button
               className={view === "inventory" ? "selected" : ""}
               onClick={() => show("inventory")}
             >
-              My equipment
+              <Boxes size={16} /> My equipment
             </button>
             <button
               className={view === "bookings" ? "selected" : ""}
               onClick={() => show("bookings")}
             >
-              Bookings
+              <CalendarDays size={16} /> Bookings
             </button>
             {canRent && (
               <button
                 className={active === "matches" ? "selected" : ""}
                 onClick={() => show("matches")}
               >
-                Recommendations
+                <Sparkles size={16} /> Recommendations
               </button>
             )}
             {selected.role === "owner" && (
@@ -220,13 +221,13 @@ export function Workspace({ user }: { user: User }) {
                 className={active === "team" ? "selected" : ""}
                 onClick={() => show("team")}
               >
-                Members
+                <Users size={16} /> Members
               </button>
             )}
             <Notifications key={selected.organization._id} organization={selected.organization} />
             {selected.role === "owner" && (
               <Link className="org-settings" to={"/settings?org=" + selected.organization._id}>
-                Organization settings
+                <Settings2 size={16} /> Organization settings
               </Link>
             )}
           </div>

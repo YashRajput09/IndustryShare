@@ -1,3 +1,4 @@
+import { LoadingCards } from "./Filters";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { RefreshCw, Star } from "lucide-react";
@@ -324,7 +325,7 @@ export function Dashboard({ id }: { id: string }) {
       {error ? (
         <p role="alert">{error}</p>
       ) : !data ? (
-        <p role="status">Loading analytics…</p>
+        <LoadingCards label="Loading analytics"/>
       ) : !data.rentalStarts ? (
         <p role="alert">
           Restart the updated Step 26.8 backend to load rental trends.

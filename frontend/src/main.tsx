@@ -17,6 +17,7 @@ import "./style.css";
 import { api, type User } from "./api";
 import { Catalog, Details } from "./pages/Catalog";
 import { Auth, Workspace } from "./pages/Account";
+import "./theme.css";
 function App() {
   const [user, set] = useState<User | null | undefined>();
   const [error, warn] = useState("");
@@ -27,7 +28,9 @@ function App() {
       .then((d) => set(d.user))
       .catch(() => set(null));
   }, []);
-  useEffect(() => window.scrollTo(0, 0), [location.pathname]);
+  useEffect(() => {
+  void window.scrollTo(0, 0);
+}, [location.pathname]);
   async function logout() {
     try {
       await api("/auth/logout", {});
@@ -39,6 +42,7 @@ function App() {
   }
   return (
     <>
+      <a href="#app-content" className="skip-link">Skip to content</a>
       <header>
         <div className="wrap bar">
           <Link className="logo" to="/">
@@ -74,6 +78,7 @@ function App() {
         </div>
       </header>
       {error && <p role="alert">{error}</p>}
+      <div id="app-content" tabIndex={-1}>
       <Routes>
         <Route
           path="/settings"
@@ -121,6 +126,15 @@ function App() {
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </div>
+      <footer className="site-end">
+        <div className="wrap">
+          <Link to="/" className="logo"><i/>IndustryShare</Link>
+          <Link to="/">Browse equipment</Link>
+          <Link to={user?"/workspace":"/login"}>{user?"My organizations":"Account login"}</Link>
+          <Link to={user?"/settings":"/register"}>{user?"Settings":"Register"}</Link>
+        </div>
+      </footer>
     </>
   );
 }
