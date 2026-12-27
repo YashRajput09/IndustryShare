@@ -10,6 +10,7 @@ import organizationRoutes from
 import resourceRoutes from
   "./modules/resource/resource.routes.js";
 import bookingRoutes from "./modules/booking/booking.routes.js";
+import settingsRoutes from "./modules/settings/settings.routes.js";
 import multer from "multer";
 
 import type {
@@ -71,6 +72,7 @@ app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/organizations", organizationRoutes);
 app.use("/api/v1/resources", resourceRoutes);
 app.use("/api/v1/bookings", bookingRoutes);
+app.use("/api/v1/settings", settingsRoutes);
 
 // Request logging
 if (process.env.NODE_ENV === "development") {
