@@ -1,0 +1,138 @@
+.team {
+  display: grid;
+  grid-template-columns: minmax(275px, 30%) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 28px;
+  font-size: 14px;
+}
+.team .card {
+  padding: 24px;
+}
+.team h3 {
+  align-items: center;
+  font-size: 22px;
+}
+.team p,
+.team-person div {
+  color: #546778;
+  margin: 4px 0 16px;
+}
+.team label {
+  display: block;
+  font-weight: 700;
+  margin: 15px 0;
+}
+.team-add input,
+.team-add select,
+.team-add button {
+  margin-top: 6px;
+  width: 100%;
+  justify-content: center;
+}
+.team input,
+.team select {
+  font-weight: 500;
+  min-width: 0;
+}
+.team-guide {
+  border-top: 1px solid #dee6e9;
+  margin-top: 22px;
+  font-size: 13px;
+}
+.team-guide h4 {
+  font-size: 15px;
+}
+.team-guide p:last-child {
+  margin-bottom: 0;
+}
+.team-filter,
+.team article,
+.team-actions,
+.team-owner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.team-filter {
+  margin: 18px 0;
+}
+.team-filter input {
+  flex: 1 1 190px;
+}
+.team-filter select {
+  flex: 0 1 auto;
+}
+.team article {
+  padding: 20px 0;
+  border-top: 1px solid #e2e9ee;
+}
+.team-person {
+  flex: 1 1 175px;
+  min-width: 0;
+}
+.team-person b {
+  font-size: 15px;
+}
+.team-person div {
+  margin: 2px 0;
+  font-size: 13px;
+}
+.team-avatar {
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  background: #eef3f8;
+  color: #26465e;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+.team article:first-of-type .team-avatar {
+  background: #132739;
+  color: #ffba4d;
+}
+.team-owner {
+  color: #056249;
+  background: #e4f5ef;
+  padding: 7px 13px;
+  border-radius: 18px;
+  font-weight: 700;
+}
+.team-actions button {
+  color: #a03833;
+  padding: 11px;
+}
+.team-actions select {
+  padding: 9px;
+}
+.team [role="status"] {
+  color: #08634e;
+  background: #edf9f4;
+  padding: 10px;
+}
+.team [role="alert"] {
+  color: #aa2727;
+}
+@media (max-width: 850px) {
+  .team {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .team .card {
+    padding: 18px;
+  }
+  .team-actions,
+  .team-filter select {
+    width: 100%;
+  }
+  .team-actions select {
+    flex: 1;
+  }
+  .team-person {
+    flex-basis: 130px;
+  }
+  .team-list {
+    grid-row: 1;
+  }
+}
