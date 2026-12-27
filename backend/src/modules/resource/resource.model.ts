@@ -240,6 +240,7 @@ const resourceSchema = new Schema(
     },
 
     // Listing management
+    adminHidden: { type: Boolean, select: false },
 
     status: {
       type: String,

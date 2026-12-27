@@ -229,6 +229,7 @@ export function Details({ signedIn }: { signedIn: boolean }) {
               <h2>{m.name}</h2>
               <p>
                 {m.organization?.name} · {m.address.city}
+                {m.organization?.verificationStatus === "verified" && <span className="verified-org">✓ Verified organization</span>}
               </p>
               <p>{m.description}</p>
               <p className="rating-summary">

@@ -81,6 +81,8 @@ const organizationSchema = new Schema(
       required: true,
     },
 
+    verificationNote: { type: String, select: false, maxlength: 400 },
+
     verificationStatus: {
       type: String,
       enum: [

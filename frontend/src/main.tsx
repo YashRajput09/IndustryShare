@@ -1,3 +1,4 @@
+import { Admin, AdminLink } from "./pages/Admin";
 import { Settings } from "./pages/Settings";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -49,6 +50,7 @@ function App() {
               Marketplace
             </NavLink>
             <NavLink to="/workspace">Workspace</NavLink>
+            {user && <AdminLink />}
           </nav>
           <div className="tools">
             {user ? (
@@ -79,6 +81,10 @@ function App() {
             <Settings saved={set} signedOut={() => set(null)} />
           ) : <Navigate to="/login" replace />}
         />
+        <Route path="/admin" element={
+          user === undefined ? <p>Loading account…</p> :
+          user ? <Admin /> : <Navigate to="/login" replace />
+        } />
         <Route path="/" element={<Catalog />} />
         <Route path="/equipment/:id" element={<Details signedIn={!!user} />} />
         {["login", "register"].map((page) => (
