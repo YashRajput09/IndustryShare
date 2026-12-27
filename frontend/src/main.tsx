@@ -1,3 +1,4 @@
+import { Settings } from "./pages/Settings";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -52,7 +53,9 @@ function App() {
           <div className="tools">
             {user ? (
               <>
-                <Link to="/workspace">{user.fullName.split(" ")[0]}</Link>
+                <Link to="/settings" className="settings-link" title="Account settings">
+                  {user.fullName.split(" ")[0]}
+                </Link>
                 <button className="plain" onClick={logout} aria-label="Log out">
                   <LogOut size={19} />
                 </button>
@@ -70,6 +73,12 @@ function App() {
       </header>
       {error && <p role="alert">{error}</p>}
       <Routes>
+        <Route
+          path="/settings"
+          element={user === undefined ? <p>Loading account…</p> : user ? (
+            <Settings saved={set} signedOut={() => set(null)} />
+          ) : <Navigate to="/login" replace />}
+        />
         <Route path="/" element={<Catalog />} />
         <Route path="/equipment/:id" element={<Details signedIn={!!user} />} />
         {["login", "register"].map((page) => (

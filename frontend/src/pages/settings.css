@@ -1,0 +1,139 @@
+.settings-link {
+  max-width: 120px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.org-settings {
+  padding: 11px 14px;
+  border: 1px solid #dce1e6;
+  background: white;
+  border-radius: 9px;
+}
+.st {
+  max-width: 1060px;
+  padding-bottom: 50px;
+}
+.st-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 22px;
+  align-items: start;
+}
+.st-panel {
+  padding: 28px;
+  margin-bottom: 18px;
+}
+.st h2 {
+  font-size: 30px;
+  letter-spacing: -1px;
+}
+.st-panel h3 {
+  justify-content: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  font-size: 20px;
+  flex-wrap: wrap;
+}
+.st-panel p,
+.st-image {
+  color: #526475;
+  font-size: 14px;
+}
+.st-panel label {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0 0 18px;
+}
+.st-panel input,
+.st-panel textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  border: 1px solid #dce1e6;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 500;
+  color: #122534;
+}
+.st-panel input[readonly] {
+  background: #f3f6f9;
+  color: #556475;
+}
+.st-image {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  background: #f6f8fa;
+  padding: 16px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+.st-image img,
+.st-initial {
+  height: 76px;
+  width: 76px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.st-initial {
+  background: #153349;
+  color: #ffbf58;
+  font-size: 30px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+.st-image img[alt="Company logo"] {
+  border-radius: 8px;
+  object-fit: contain;
+}
+.st-image .st-upload {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  border: 1px solid #dce1e6;
+  padding: 9px 13px;
+  margin: 0 0 6px;
+  background: white;
+  border-radius: 8px;
+  color: #122534;
+}
+.st-upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+}
+.st-upload:focus-within {
+  outline: 2px solid #126590;
+}
+.st-panel [role="status"] {
+  color: #06634d;
+}
+.st-panel [role="alert"] {
+  color: #992b28;
+}
+@media (max-width: 780px) {
+  .st-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .st-panel {
+    padding: 18px;
+  }
+  .settings-link {
+    max-width: 74px;
+  }
+  .org-settings {
+    font-size: 13px;
+  }
+}

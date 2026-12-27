@@ -1,3 +1,4 @@
+import jwt from "jsonwebtoken";
 import type {
   Request,
   Response,
@@ -24,10 +25,16 @@ export const isAuthenticated = async (
     }
 
     const userId = verifyToken(token);
+    const claims = jwt.decode(token);
+    const issued = claims && typeof claims === "object" ? claims.iat : undefined;
     const user = await User.exists({
-  _id: userId,
-  isActive: true,
-});
+      _id: userId,
+      isActive: true,
+      $or: [
+        { tokensValidFrom: { $exists: false } },
+        { tokensValidFrom: { $lte: issued ?? 0 } },
+      ],
+    });
 
 if (!user) {
   res.status(401).json({

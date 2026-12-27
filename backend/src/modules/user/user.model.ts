@@ -51,6 +51,8 @@ const userSchema = new Schema<IUser>(
       default: true,
     },
 
+    tokensValidFrom: { type: Number, select: false },
+
     lastLogin: {
       type: Date,
     },

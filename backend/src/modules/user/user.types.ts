@@ -9,6 +9,7 @@ export interface IUser {
   role: PlatformRole;
   isVerified: boolean;
   isActive: boolean;
+  tokensValidFrom?: number;
   lastLogin?: Date;
   createdAt: Date;
   updatedAt: Date;

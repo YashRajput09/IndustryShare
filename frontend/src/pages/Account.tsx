@@ -211,6 +211,11 @@ export function Workspace({ user }: { user: User }) {
               </button>
             )}
             <Notifications key={selected.organization._id} organization={selected.organization} />
+            {selected.role === "owner" && (
+              <Link className="org-settings" to={"/settings?org=" + selected.organization._id}>
+                Organization settings
+              </Link>
+            )}
           </div>
           {active === "matches" ? (
             <Recommendations key={selected.organization._id} org={selected.organization._id} />
