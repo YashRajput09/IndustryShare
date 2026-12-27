@@ -44,7 +44,7 @@ const passwords = z.strictObject({
 });
 const userFields = "fullName email phoneNumber profileImage";
 const orgFields =
-  "name industryType description businessEmail phoneNumber website address logo verificationStatus";
+  "name industryType description businessEmail phoneNumber website address logo verificationStatus +verificationNote";
 const orgPath = "/organizations/:organizationId";
 const owner = authorizeOrganization("owner");
 const upload = multer({

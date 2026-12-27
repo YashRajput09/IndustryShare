@@ -14,6 +14,7 @@ type Company = {
   description?: string;
   logo?: string;
   verificationStatus: string;
+  verificationNote?: string;
   address: { street: string; city: string; state: string; pincode: string };
 };
 type Props = { saved: (u: User) => void; signedOut: () => void };
@@ -225,7 +226,8 @@ function Profile({ saved, signedOut }: Props) {
 }
 function Organization({ id }: { id: string }) {
   const path = "/settings/organizations/" + id;
-  const { data, error } = useApi<{ organization: Company }>(path);
+  const [version, refresh] = useState(0);
+  const { data, error } = useApi<{ organization: Company }>(path, version);
   const { run, busy, feedback } = useSave();
   if (error) return <p role="alert">{error}</p>;
   if (!data) return <p>Loading organization…</p>;
@@ -236,6 +238,20 @@ function Organization({ id }: { id: string }) {
       <h3>
         Company information <small>{c.verificationStatus}</small>
       </h3>
+      {c.verificationNote && <p>Review feedback · {c.verificationNote}</p>}
+      {!locked && (
+        <div className="verify-request">
+          <p>Save any changes before submitting your company details for review.</p>
+          <button disabled={busy} onClick={() => {
+            if (!window.confirm("Submit the last saved company details for review? Unsaved changes will be lost.")) return;
+            void run(async () => {
+              await api("/admin/organizations/" + id + "/request", {});
+              refresh(n => n + 1);
+              return "Request sent for review.";
+            });
+          }}>Request verification</button>
+        </div>
+      )}
       <ImagePicker src={c.logo} name={c.name} path={path + "/logo"} logo />
       {locked && <p>Company name changes require a verification review.</p>}
       <form

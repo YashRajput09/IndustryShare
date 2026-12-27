@@ -14,7 +14,7 @@ export type Machine = {
   pricing: { daily: number; securityDeposit: number };
   averageRating: number;
   totalReviews: number;
-  organization: { _id: string; name: string };
+  organization: { _id: string; name: string; verificationStatus?: string };
   operatorAvailable: boolean;
   operatorCharges: number;
   deliveryAvailable: boolean;
